@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Kharlie Online</title>
+  <style>
+    body {
+      margin: 0;
+      background: #ffffff;
+      font-family: Arial, sans-serif;
+      color: #333;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      background: #f9f9f9;
+      padding: 20px;
+      border-radius: 10px;
+      width: 280px;
+      margin: 20px auto;
+      z-index: 2;
+      border: 2px solid #ff99cc; /* simpler gradient replacement */
+    }
+
+    .card h1 { font-size: 18px; margin-bottom: 10px; }
+    .card a { display: block; color: #00877a; text-decoration: none; margin: 4px 0; }
+    .card a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <div class="card" id="card">
+    <h1 id="topMessage"></h1>
+    <p><strong>ME:</strong> Charlie</p>
+    <p><strong>Discord:</strong> @kharliekharlie</p>
+    <p><strong>Main websites:</strong></p>
+    <a href="https://krahpi.com">krahpi.com</a>
+    <a href="https://krahpientertainment.com">krahpientertainment.com</a>
+    <p><strong>"Other" websites:</strong></p>
+    <a href="https://freegirlfriend.store">freegirlfriend.store</a>
+    <a href="https://minecraftmovie.store">minecraftmovie.store</a>
+    <p><strong>Usernames:</strong> Kharlie / KharlieKharlie</p>
+    <p><strong>I am software developer 😊</strong></p>
+    <p><strong>Mods:</strong></p>
+    <a href="https://mods.kharlie.online">mods.kharlie.online</a>
+  </div>
+
+  <script>
+    var canvas = document.getElementById("bg");
+    var ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    var mouseX = null, mouseY = null;
+    document.addEventListener("mousemove", function(e){
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    // Random top message
+    var topMessageEl = document.getElementById("topMessage");
+    var messages = [
+      "Hello 😊",
+      "DO NOT explode today 😜",
+      "If red lava is hot, is blue lava cold?",
+      "Are all mothers born on mothers day?",
+      "Click this for free robux!"
+    ];
+    var selected = messages[Math.floor(Math.random() * messages.length)];
+    if (selected === "Click this for free robux!") {
+      var link = document.createElement("a");
+      link.href = "https://virus.freegirlfriend.store";
+      link.textContent = selected;
+      topMessageEl.appendChild(link);
+    } else {
+      topMessageEl.textContent = selected;
+    }
+
+    // Shape constructor (ES5 style)
+    function Shape() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = 10 + Math.random() * 15;
+      this.vx = (Math.random() - 0.5) * 1;
+      this.vy = (Math.random() - 0.5) * 1;
+      this.shape = ["circle","square","triangle"][Math.floor(Math.random()*3)];
+    }
+
+    Shape.prototype.update = function() {
+      if (mouseX && mouseY) {
+        var dx = this.x - mouseX;
+        var dy = this.y - mouseY;
+        var dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          this.vx += dx / dist * 0.5;
+          this.vy += dy / dist * 0.5;
+        }
+      }
+      this.x += this.vx;
+      this.y += this.vy;
+
+      if (this.x < -this.size) this.x = canvas.width + this.size;
+      if (this.x > canvas.width + this.size) this.x = -this.size;
+      if (this.y < -this.size) this.y = canvas.height + this.size;
+      if (this.y > canvas.height + this.size) this.y = -this.size;
+    };
+
+    Shape.prototype.draw = function() {
+      ctx.fillStyle = "rgba(0,135,122,0.5)";
+      if (this.shape === "circle") {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+        ctx.fill();
+      } else if (this.shape === "square") {
+        ctx.fillRect(this.x - this.size/2, this.y - this.size/2, this.size, this.size);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(this.x, this.y - this.size);
+        ctx.lineTo(this.x + this.size, this.y + this.size);
+        ctx.lineTo(this.x - this.size, this.y + this.size);
+        ctx.closePath();
+        ctx.fill();
+      }
+    };
+
+    var shapes = [];
+    for (var i=0; i<30; i++) { shapes.push(new Shape()); }
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (var i=0; i<shapes.length; i++) {
+        shapes[i].update();
+        shapes[i].draw();
+      }
+    }
+    setInterval(loop, 33); // ~30fps
+
+    window.addEventListener("resize", function(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
